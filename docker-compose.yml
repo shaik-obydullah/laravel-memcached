@@ -1,0 +1,31 @@
+name: laravel-memcached
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: laravel-memcached-app:local
+    working_dir: /var/www/html
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      APP_ENV: local
+      APP_DEBUG: "true"
+      CACHE_STORE: memcached
+      MEMCACHED_HOST: memcached
+      MEMCACHED_PORT: "11211"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - memcached
+
+  memcached:
+    image: memcached:1.6
+    command: ["memcached", "-m", "128"]
+    ports:
+      - "11211:11211"
